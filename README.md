@@ -3,9 +3,34 @@
 [![CI](https://github.com/PlatformStackPulse/tf-atom-ecs-capacity-provider-aws/actions/workflows/ci.yml/badge.svg)](https://github.com/PlatformStackPulse/tf-atom-ecs-capacity-provider-aws/actions/workflows/ci.yml)
 ![Terraform](https://img.shields.io/badge/terraform-%3E%3D1.6.0-blueviolet)
 
-## Purpose
+ECS capacity provider linking an Auto Scaling Group to ECS for the EC2 launch type, with managed scaling and managed termination protection.
 
-ECS capacity provider linking an Auto Scaling Group to ECS for EC2 launch type.
+## Features
+
+- Creates an `aws_ecs_capacity_provider` bound to an existing Auto Scaling Group ARN.
+- Managed scaling with configurable target capacity, min/max scaling step size, and instance warmup period.
+- Optional managed termination protection (`ENABLED` / `DISABLED`).
+- Conditional creation via the `enabled` flag (set `enabled = false` to create nothing).
+- Consistent naming and tagging through the [tf-label](https://github.com/PlatformStackPulse/tf-label) context (`namespace`, `environment`, `stage`, `name`, ...).
+
+## Usage
+
+```hcl
+module "ecs_capacity_provider" {
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-ecs-capacity-provider-aws.git?ref=v1.0.0"
+
+  namespace = "eg"
+  stage     = "prod"
+  name      = "web"
+
+  auto_scaling_group_arn = aws_autoscaling_group.ecs.arn
+
+  managed_scaling_enabled = true
+  target_capacity         = 80
+  minimum_scaling_step_size = 1
+  maximum_scaling_step_size = 10
+}
+```
 
 ## Module Documentation
 
@@ -71,3 +96,21 @@ ECS capacity provider linking an Auto Scaling Group to ECS for EC2 launch type.
 | <a name="output_arn"></a> [arn](#output\_arn) | ARN of the capacity provider |
 | <a name="output_name"></a> [name](#output\_name) | Name of the capacity provider |
 <!-- END_TF_DOCS -->
+
+## Tests
+
+Unit tests use a mock AWS provider (no real AWS calls) and assert on plan-known
+values — the tf-label id, resource counts, and input pass-throughs.
+
+```bash
+make test-unit
+# or directly:
+terraform init -backend=false
+terraform test -test-directory=tests/unit
+```
+
+Integration tests (which provision real resources) require AWS credentials:
+
+```bash
+make test-integration
+```
