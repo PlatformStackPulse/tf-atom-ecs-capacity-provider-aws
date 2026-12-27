@@ -23,7 +23,7 @@ ECS capacity provider linking an Auto Scaling Group to ECS for the EC2 launch ty
 
 ```hcl
 module "ecs_capacity_provider" {
-  source = "git::https://github.com/PlatformStackPulse/tf-atom-ecs-capacity-provider-aws.git?ref=v1.0.0"
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-ecs-capacity-provider-aws.git?ref=v1.1.0"
 
   namespace = "eg"
   stage     = "prod"
